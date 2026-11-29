@@ -50,6 +50,11 @@ variable "karpenter_role_name_extension" {
   type = string
   default = ""
 }
+variable "karpenter_enable_v1_permissions" {
+  description = "Attach the Karpenter v1 controller policy alongside the v0.33-v0.37 one (needed before upgrading the controller to v1.x)"
+  type = bool
+  default = false
+}
 variable "kubeconfig" {
   type = object({
     metadata_output_file = optional(string)
