@@ -3,6 +3,9 @@
 # and dropped the v0.x policy in 21.x, so the v1 statements are ported from 20.37.2 policy.tf.
 # Additive on purpose: the union works for both v0.37.x and v1.0.x, which keeps the migration rollback-safe.
 # https://karpenter.sh/v1.0/upgrading/v1-migration/
+# Read actions from the v1.14 cloudformation.yaml on top (ListInstanceProfiles since 1.7,
+# DescribeInstanceStatus since 1.12); still valid for v1.0.x. Opt-in arc-zonal-shift is left out.
+# https://karpenter.sh/v1.14/upgrading/upgrade-guide/
 
 locals {
   karpenter_v1_cluster_name  = aws_eks_cluster.eks.id
@@ -158,11 +161,14 @@ data "aws_iam_policy_document" "karpenter_v1" {
     resources = ["*"]
     actions = [
       "ec2:DescribeAvailabilityZones",
+      "ec2:DescribeCapacityReservations",
       "ec2:DescribeImages",
       "ec2:DescribeInstances",
+      "ec2:DescribeInstanceStatus",
       "ec2:DescribeInstanceTypeOfferings",
       "ec2:DescribeInstanceTypes",
       "ec2:DescribeLaunchTemplates",
+      "ec2:DescribePlacementGroups",
       "ec2:DescribeSecurityGroups",
       "ec2:DescribeSpotPriceHistory",
       "ec2:DescribeSubnets",
@@ -185,6 +191,12 @@ data "aws_iam_policy_document" "karpenter_v1" {
     sid       = "AllowPricingReadActions"
     resources = ["*"]
     actions   = ["pricing:GetProducts"]
+  }
+
+  statement {
+    sid       = "AllowUnscopedInstanceProfileListAction"
+    resources = ["*"]
+    actions   = ["iam:ListInstanceProfiles"]
   }
 
   statement {
