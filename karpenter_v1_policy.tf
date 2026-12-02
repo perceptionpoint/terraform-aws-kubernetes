@@ -6,6 +6,8 @@
 # Read actions from the v1.14 cloudformation.yaml on top (ListInstanceProfiles since 1.7,
 # DescribeInstanceStatus since 1.12); still valid for v1.0.x. Opt-in arc-zonal-shift is left out.
 # https://karpenter.sh/v1.14/upgrading/upgrade-guide/
+# No Sids (statement names are comments): with them the policy went over the 6144-char managed
+# policy limit for eks-kf-production-australia in ap-southeast-2.
 
 locals {
   karpenter_v1_cluster_name  = aws_eks_cluster.eks.id
@@ -18,7 +20,7 @@ data "aws_iam_policy_document" "karpenter_v1" {
   count = local.create_karpenter_v1_policy ? 1 : 0
 
   statement {
-    sid = "AllowScopedEC2InstanceAccessActions"
+    # AllowScopedEC2InstanceAccessActions
     resources = [
       "arn:aws:ec2:${local.karpenter_v1_region}::image/*",
       "arn:aws:ec2:${local.karpenter_v1_region}::snapshot/*",
@@ -30,7 +32,7 @@ data "aws_iam_policy_document" "karpenter_v1" {
   }
 
   statement {
-    sid       = "AllowScopedEC2LaunchTemplateAccessActions"
+    # AllowScopedEC2LaunchTemplateAccessActions
     resources = ["arn:aws:ec2:${local.karpenter_v1_region}:*:launch-template/*"]
     actions   = ["ec2:RunInstances", "ec2:CreateFleet"]
 
@@ -47,7 +49,7 @@ data "aws_iam_policy_document" "karpenter_v1" {
   }
 
   statement {
-    sid = "AllowScopedEC2InstanceActionsWithTags"
+    # AllowScopedEC2InstanceActionsWithTags
     resources = [
       "arn:aws:ec2:${local.karpenter_v1_region}:*:fleet/*",
       "arn:aws:ec2:${local.karpenter_v1_region}:*:instance/*",
@@ -76,7 +78,7 @@ data "aws_iam_policy_document" "karpenter_v1" {
   }
 
   statement {
-    sid = "AllowScopedResourceCreationTagging"
+    # AllowScopedResourceCreationTagging
     resources = [
       "arn:aws:ec2:${local.karpenter_v1_region}:*:fleet/*",
       "arn:aws:ec2:${local.karpenter_v1_region}:*:instance/*",
@@ -110,7 +112,7 @@ data "aws_iam_policy_document" "karpenter_v1" {
   }
 
   statement {
-    sid       = "AllowScopedResourceTagging"
+    # AllowScopedResourceTagging
     resources = ["arn:aws:ec2:${local.karpenter_v1_region}:*:instance/*"]
     actions   = ["ec2:CreateTags"]
 
@@ -137,7 +139,7 @@ data "aws_iam_policy_document" "karpenter_v1" {
   }
 
   statement {
-    sid = "AllowScopedDeletion"
+    # AllowScopedDeletion
     resources = [
       "arn:aws:ec2:${local.karpenter_v1_region}:*:instance/*",
       "arn:aws:ec2:${local.karpenter_v1_region}:*:launch-template/*",
@@ -157,7 +159,7 @@ data "aws_iam_policy_document" "karpenter_v1" {
   }
 
   statement {
-    sid       = "AllowRegionalReadActions"
+    # AllowRegionalReadActions
     resources = ["*"]
     actions = [
       "ec2:DescribeAvailabilityZones",
@@ -182,31 +184,31 @@ data "aws_iam_policy_document" "karpenter_v1" {
   }
 
   statement {
-    sid       = "AllowSSMReadActions"
+    # AllowSSMReadActions
     resources = ["arn:aws:ssm:${local.karpenter_v1_region}::parameter/aws/service/*"]
     actions   = ["ssm:GetParameter"]
   }
 
   statement {
-    sid       = "AllowPricingReadActions"
+    # AllowPricingReadActions
     resources = ["*"]
     actions   = ["pricing:GetProducts"]
   }
 
   statement {
-    sid       = "AllowUnscopedInstanceProfileListAction"
+    # AllowUnscopedInstanceProfileListAction
     resources = ["*"]
     actions   = ["iam:ListInstanceProfiles"]
   }
 
   statement {
-    sid       = "AllowInterruptionQueueActions"
+    # AllowInterruptionQueueActions
     resources = [module.karpenter[0].queue_arn]
     actions   = ["sqs:DeleteMessage", "sqs:GetQueueUrl", "sqs:ReceiveMessage"]
   }
 
   statement {
-    sid       = "AllowPassingInstanceRole"
+    # AllowPassingInstanceRole
     resources = [module.karpenter[0].node_iam_role_arn]
     actions   = ["iam:PassRole"]
 
@@ -218,7 +220,7 @@ data "aws_iam_policy_document" "karpenter_v1" {
   }
 
   statement {
-    sid       = "AllowScopedInstanceProfileCreationActions"
+    # AllowScopedInstanceProfileCreationActions
     resources = ["arn:aws:iam::${local.karpenter_v1_account_id}:instance-profile/*"]
     actions   = ["iam:CreateInstanceProfile"]
 
@@ -245,7 +247,7 @@ data "aws_iam_policy_document" "karpenter_v1" {
   }
 
   statement {
-    sid       = "AllowScopedInstanceProfileTagActions"
+    # AllowScopedInstanceProfileTagActions
     resources = ["arn:aws:iam::${local.karpenter_v1_account_id}:instance-profile/*"]
     actions   = ["iam:TagInstanceProfile"]
 
@@ -287,7 +289,7 @@ data "aws_iam_policy_document" "karpenter_v1" {
   }
 
   statement {
-    sid       = "AllowScopedInstanceProfileActions"
+    # AllowScopedInstanceProfileActions
     resources = ["arn:aws:iam::${local.karpenter_v1_account_id}:instance-profile/*"]
     actions   = ["iam:AddRoleToInstanceProfile", "iam:RemoveRoleFromInstanceProfile", "iam:DeleteInstanceProfile"]
 
@@ -309,13 +311,13 @@ data "aws_iam_policy_document" "karpenter_v1" {
   }
 
   statement {
-    sid       = "AllowInstanceProfileReadActions"
+    # AllowInstanceProfileReadActions
     resources = ["arn:aws:iam::${local.karpenter_v1_account_id}:instance-profile/*"]
     actions   = ["iam:GetInstanceProfile"]
   }
 
   statement {
-    sid       = "AllowAPIServerEndpointDiscovery"
+    # AllowAPIServerEndpointDiscovery
     resources = ["arn:aws:eks:${local.karpenter_v1_region}:${local.karpenter_v1_account_id}:cluster/${local.karpenter_v1_cluster_name}"]
     actions   = ["eks:DescribeCluster"]
   }
