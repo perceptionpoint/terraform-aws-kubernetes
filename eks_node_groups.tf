@@ -3,6 +3,7 @@ module "eks_node_group" {
   for_each = merge(local.core_node_group_properties, var.extra_node_group_properties)
 
   node_group_properties = each.value
+  metadata_hop_limit = var.node_metadata_hop_limit
   eks_cluster_name = aws_eks_cluster.eks.name
   eks_node_role_arn = module.security.node_iam_role.arn
   eks_node_sg = module.security.eks_node_sg

@@ -42,6 +42,11 @@ variable "extra_node_group_properties" {
   # type spec is in the inner module eks_node_group.node_group_properties
   default = {}
 }
+variable "node_metadata_hop_limit" {
+  description = "1 stops pods that are not on the host network from getting an instance metadata token"
+  type = number
+  default = 2
+}
 variable "enable_karpenter_creation" {
   type = bool
   default = true
