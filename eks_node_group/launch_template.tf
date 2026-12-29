@@ -66,7 +66,7 @@ resource aws_launch_template "launch-template" {
   update_default_version = true
   metadata_options {
     http_protocol_ipv6 = "disabled"
-    http_put_response_hop_limit = 2
+    http_put_response_hop_limit = var.metadata_hop_limit
     http_tokens = coalesce(try(var.node_group_properties["imdsv2_enabled"], null), true)? "required" : "optional"
   }
   tag_specifications {
